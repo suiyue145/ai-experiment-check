@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment Result Checklist</title>
+<style>
+:root{
+  --ink:#15181d; --ink-2:#4a5158; --ink-3:#767e86;
+  --line:#e2e5e9; --line-2:#cfd4da;
+  --card:#ffffff; --bg:#f4f5f7;
+  --blue:#1f5fbf; --blue-bg:#eaf1fb;
+  --green:#1c7a4a; --green-bg:#e9f5ee;
+  --amber:#a26a12; --amber-bg:#fbf3e2;
+  --red:#b3302c; --red-bg:#fbeceb;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
+}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+
+.bar{
+  position:sticky;top:0;z-index:20;background:rgba(244,245,247,.94);
+  backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--line);
+}
+.bar-in{max-width:900px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar-t{font-size:14px;font-weight:500;letter-spacing:.01em}
+.prog{flex:1;min-width:120px;max-width:340px;height:4px;background:var(--line-2);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s ease}
+.prog-n{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.btn{
+  font:inherit;font-size:12.5px;padding:5px 11px;border-radius:7px;cursor:pointer;
+  background:#fff;color:var(--ink-2);border:1px solid var(--line-2);
+}
+.btn:hover{border-color:var(--ink-3);color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--blue-bg);outline-offset:1px}
+
+header.head{padding:34px 0 6px}
+h1{font-size:25px;font-weight:500;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--ink-2);font-size:14px;margin:0 0 4px}
+.meta-line{color:var(--ink-3);font-size:12.5px;margin:10px 0 0}
+
+.meta-card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;margin:18px 0 22px;display:grid;gap:12px;
+  grid-template-columns:repeat(2,1fr);
+}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.wide{grid-column:1/-1}
+.field label{font-size:12px;color:var(--ink-3);letter-spacing:.02em}
+.field input{
+  font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line-2);
+  border-radius:7px;background:#fcfcfd;color:var(--ink);
+}
+.field input:focus{outline:2px solid var(--blue-bg);border-color:var(--blue)}
+
+section.gate{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:6px 0 14px;margin:0 0 16px;break-inside:avoid;
+}
+.gate-h{display:flex;align-items:baseline;gap:10px;padding:16px 20px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.gate-n{
+  font-size:12px;font-weight:500;color:#fff;background:var(--blue);
+  width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  flex:0 0 auto;transform:translateY(2px);
+}
+.gate-h h2{font-size:16px;font-weight:500;margin:0}
+.gate-h .why{font-size:12.5px;color:var(--ink-3);margin-left:auto;text-align:right;max-width:48%}
+
+.item{display:flex;gap:11px;padding:9px 20px;align-items:flex-start;break-inside:avoid}
+.item:hover{background:#fafbfc}
+.item input{
+  appearance:none;-webkit-appearance:none;margin:4px 0 0;flex:0 0 auto;
+  width:17px;height:17px;border:1.5px solid #a9b1ba;border-radius:4px;cursor:pointer;background:#fff;
+  transition:background .12s,border-color .12s;
+}
+.item input:checked{background:var(--blue);border-color:var(--blue)}
+.item input:checked::after{
+  content:"";display:block;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;
+  transform:rotate(45deg) translate(4.5px,1.5px);
+}
+.item input:focus-visible{outline:2px solid var(--blue-bg);outline-offset:2px}
+.item-body{flex:1;min-width:0;display:block}
+.item-t{display:block;font-size:14.5px;line-height:1.55}
+.item input:checked ~ .item-body .item-t{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line-2)}
+.item-h{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px;line-height:1.55}
+.code-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#98a1aa;margin-right:6px}
+.gate-fail{
+  margin:10px 20px 0;padding:9px 12px;font-size:12.5px;color:var(--amber);
+  background:var(--amber-bg);border-radius:7px;border:1px solid #f0e0c2;
+}
+
+h2.sec{font-size:17px;font-weight:500;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line-2)}
+.verdict{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin:0 0 10px}
+.v-card{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 14px;cursor:pointer;
+  transition:border-color .12s,background .12s;
+}
+.v-card:hover{border-color:var(--line-2)}
+.v-card:focus-visible{outline:2px solid var(--blue-bg);outline-offset:2px}
+.v-card .v-t{font-size:14px;font-weight:500;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.v-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.v-card .v-d{font-size:12.5px;color:var(--ink-3);line-height:1.55}
+.v-card.sel{border-color:var(--ink-2);background:#fafbfc;box-shadow:inset 0 0 0 1px var(--ink-2)}
+.v-card[data-v="A"] .v-dot{background:var(--green)}
+.v-card[data-v="B"] .v-dot{background:var(--amber)}
+.v-card[data-v="C"] .v-dot{background:var(--red)}
+
+.five{
+  background:var(--blue-bg);border:1px solid #cfdff7;border-radius:12px;padding:16px 20px;margin:0 0 16px;
+}
+.five h3{margin:0 0 10px;font-size:14.5px;font-weight:500;color:#17458c}
+.five ol{margin:0;padding-left:22px}
+.five li{font-size:13.5px;color:#24405f;margin-bottom:5px;line-height:1.6}
+.five li:last-child{margin-bottom:0}
+
+.grid3{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.apx{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;break-inside:avoid}
+.apx h3{margin:0 0 3px;font-size:14.5px;font-weight:500}
+.apx .apx-s{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.apx ul{margin:0;padding-left:0;list-style:none}
+.apx li{font-size:13px;color:var(--ink-2);line-height:1.55;padding:5px 0 5px 16px;position:relative;border-top:1px dashed #eceef1}
+.apx li:first-child{border-top:none}
+.apx li::before{content:"";position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--line-2)}
+
+table.log{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
+table.log th,table.log td{border:1px solid var(--line-2);padding:8px 10px;text-align:left;vertical-align:top}
+table.log th{background:#f1f3f5;font-weight:500;font-size:12.5px;color:var(--ink-2)}
+table.log td{height:38px;color:var(--ink-3)}
+
+.note{font-size:12.5px;color:var(--ink-3);margin:10px 0 0;line-height:1.6}
+
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:760px){
+  .meta-card{grid-template-columns:1fr}
+  .verdict,.grid3{grid-template-columns:1fr}
+  .gate-h .why{display:none}
+  h1{font-size:21px}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .bar{display:none}
+  .wrap{max-width:none;padding:0}
+  header.head{padding-top:0}
+  section.gate{break-inside:auto;box-shadow:none}
+  .apx,.five,.v-card,.item,.gate-h,.gate-fail{break-inside:avoid;box-shadow:none}
+  .item:hover{background:none}
+  .item input{border-color:#666}
+  .item input:checked{background:#333;border-color:#333}
+  .item input:checked ~ .item-body .item-t{color:#555}
+  table.log td{height:26px}
+  .v-card.sel{background:#eee}
+  footer{border-top:1px solid #999}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <span class="bar-t">Experiment Result Checklist</span>
+    <div class="prog"><i id="progFill"></i></div>
+    <span class="prog-n" id="progText">0 / 0</span>
+    <button class="btn" id="btnPrint">Print</button>
+    <button class="btn" id="btnReset">Reset</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header class="head">
+  <h1>Experiment Result Checklist</h1>
+  <p class="sub">Run this before any result goes into a manuscript, a slide, or a report. Fifteen minutes.</p>
+  <p class="meta-line">6 gates &middot; 31 items &middot; 3-level verdict &middot; domain appendices (ML / wet lab / data analysis) &middot; progress saved in this browser</p>
+</header>
+
+<div class="meta-card">
+  <div class="field"><label>Experiment ID / name</label><input id="f-name" placeholder="e.g. EXP-2026-12-02-A"></div>
+  <div class="field"><label>Date</label><input id="f-date" placeholder="2026-12-02"></div>
+  <div class="field wide"><label>Claim in one sentence (write it first, then try to break it)</label><input id="f-claim" placeholder="e.g. Group A converts about 3.2 percentage points above control"></div>
+  <div class="field wide"><label>If this claim is wrong, the most likely reason is</label><input id="f-fail" placeholder="e.g. batch effect, underpowered, leakage in the split"></div>
+</div>
+
+<section class="gate">
+  <div class="gate-h">
+    <span class="gate-n">1</span><h2>Input integrity</h2>
+    <span class="why">Confirm you analyzed the data you think you analyzed</span>
+  </div>
+
+  <label class="item"><input type="checkbox" id="c1-1">
+    <span class="item-body"><span class="item-t"><span class="code-id">1.1</span>The raw data has a read-only backup; this run never wrote to the original file</span>
+    <span class="item-h">Compare modification time and hash. Analyze a copy, never the source.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c1-2">
+    <span class="item-body"><span class="item-t"><span class="code-id">1.2</span>Actual sample size matches the plan, and any gap is written down</span>
+    <span class="item-h">Reconcile group by group. Totals that agree while groups do not is the most common version of this bug.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c1-3">
+    <span class="item-body"><span class="item-t"><span class="code-id">1.3</span>Exclusion criteria were fixed before you looked at outcomes</span>
+    <span class="item-h">A criterion added after seeing results makes that analysis exploratory, not confirmatory.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c1-4">
+    <span class="item-body"><span class="item-t"><span class="code-id">1.4</span>Missingness and outlier rates are measured, and the handling is recorded</span>
+    <span class="item-h">Any key variable above 5 percent missing needs a stated mechanism and its likely impact.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c1-5">
+    <span class="item-body"><span class="item-t"><span class="code-id">1.5</span>Variable definitions, units, and time windows match the current data dictionary</span>
+    <span class="item-h">Definition drift happens quietly after a source change or a script hand-over.</span></span></label>
+
+  <p class="gate-fail">If this gate fails: re-pull from the raw file. Do not keep analyzing the wrong input.</p>
+</section>
+
+<section class="gate">
+  <div class="gate-h">
+    <span class="gate-n">2</span><h2>Reproducibility</h2>
+    <span class="why">A result you cannot regenerate is not a result</span>
+  </div>
+
+  <label class="item"><input type="checkbox" id="c2-1">
+    <span class="item-body"><span class="item-t"><span class="code-id">2.1</span>Rerunning the same command from scratch lands within tolerance</span>
+    <span class="item-h">Under 1 percent drift for model metrics. For bench work report n and spread, never your best run.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c2-2">
+    <span class="item-body"><span class="item-t"><span class="code-id">2.2</span>Seeds are fixed explicitly, or the distribution across runs is reported</span>
+    <span class="item-h">"It worked well" after picking the best of five runs is a sample, not a finding.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c2-3">
+    <span class="item-body"><span class="item-t"><span class="code-id">2.3</span>Code version and data version are both recorded</span>
+    <span class="item-h">A commit hash for code and a snapshot date or hash for data. One without the other is not enough.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c2-4">
+    <span class="item-body"><span class="item-t"><span class="code-id">2.4</span>Dependency and hardware environment are recorded</span>
+    <span class="item-h">Library versions, GPU model, instrument ID and calibration date. Results changing on another machine is common.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c2-5">
+    <span class="item-body"><span class="item-t"><span class="code-id">2.5</span>Intermediate artifacts are complete: raw data recomputes into the final table</span>
+    <span class="item-h">If a table was edited by hand, move that edit into the script. Manual edits break the chain.</span></span></label>
+
+  <p class="gate-fail">If this gate fails: fill the record first. A result without version information cannot be re-checked, even by you, six months later.</p>
+</section>
+
+<section class="gate">
+  <div class="gate-h">
+    <span class="gate-n">3</span><h2>Internal consistency</h2>
+    <span class="why">Arithmetic and logic that need no outside knowledge</span>
+  </div>
+
+  <label class="item"><input type="checkbox" id="c3-1">
+    <span class="item-body"><span class="item-t"><span class="code-id">3.1</span>Group totals sum to the overall total; table margins are self-consistent</span>
+    <span class="item-h">Row and column sums, and whether percentages actually reach 100.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c3-2">
+    <span class="item-body"><span class="item-t"><span class="code-id">3.2</span>Units, dimensions, and time windows agree across every figure and table</span>
+    <span class="item-h">Grams against kilograms, hours against days. Easiest to miss, worst to publish.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c3-3">
+    <span class="item-body"><span class="item-t"><span class="code-id">3.3</span>No future information is used</span>
+    <span class="item-h">Every feature or covariate must be timestamped before the outcome it is meant to explain.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c3-4">
+    <span class="item-body"><span class="item-t"><span class="code-id">3.4</span>Values are physically plausible</span>
+    <span class="item-h">No negative counts, no proportions above 100 percent, no impossible extremes. Check magnitudes after unit conversion.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c3-5">
+    <span class="item-body"><span class="item-t"><span class="code-id">3.5</span>Numbers agree across figures, tables, body text, and appendix</span>
+    <span class="item-h">Pick three key numbers and locate each in all three places. Updating a figure and forgetting the text is frequent.</span></span></label>
+
+  <p class="gate-fail">If this gate fails: no need to redo the experiment, but locate the exact step that computed wrong and rerun the whole chain.</p>
+</section>
+
+<section class="gate">
+  <div class="gate-h">
+    <span class="gate-n">4</span><h2>Controls and bias</h2>
+    <span class="why">Is the effect from the treatment, or from the batch, the person, the day</span>
+  </div>
+
+  <label class="item"><input type="checkbox" id="c4-1">
+    <span class="item-body"><span class="item-t"><span class="code-id">4.1</span>Negative and positive controls both behave as expected</span>
+    <span class="item-h">If a control fails, discard the batch. Do not keep the wells that look reasonable.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c4-2">
+    <span class="item-body"><span class="item-t"><span class="code-id">4.2</span>Batch effects are assessed</span>
+    <span class="item-h">Stratify the main result by batch, day, or operator. An effect that vanishes after stratification needs attention.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c4-3">
+    <span class="item-body"><span class="item-t"><span class="code-id">4.3</span>Randomization and blinding were executed, and the evidence exists</span>
+    <span class="item-h">"We randomized" needs an allocation table or a seed on file. Otherwise it did not happen.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c4-4">
+    <span class="item-body"><span class="item-t"><span class="code-id">4.4</span>Groups are comparable at baseline</span>
+    <span class="item-h">The baseline table is not a formality. Groups differing on a key variable need covariate adjustment downstream.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c4-5">
+    <span class="item-body"><span class="item-t"><span class="code-id">4.5</span>Attrition is balanced across groups</span>
+    <span class="item-h">Unequal dropout manufactures apparent efficacy by removing the hard cases from one arm.</span></span></label>
+
+  <p class="gate-fail">If this gate fails: rerun the batch when a control fails. When controls pass but batch effects persist, downgrade the claim and add confirmatory work.</p>
+</section>
+
+<section class="gate">
+  <div class="gate-h">
+    <span class="gate-n">5</span><h2>Statistical validity</h2>
+    <span class="why">With the wrong test, a small p value means nothing</span>
+  </div>
+
+  <label class="item"><input type="checkbox" id="c5-1">
+    <span class="item-body"><span class="item-t"><span class="code-id">5.1</span>Assumptions were tested, or a robust method was used instead</span>
+    <span class="item-h">Normality, equal variance, independence. When violated, switch to nonparametric or robust standard errors.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c5-2">
+    <span class="item-body"><span class="item-t"><span class="code-id">5.2</span>Multiple comparisons are corrected, and the method is stated</span>
+    <span class="item-h">Ten comparisons at 0.05 guarantees you will find one "significant" result by construction.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c5-3">
+    <span class="item-body"><span class="item-t"><span class="code-id">5.3</span>Effect size and confidence interval are reported, not just p</span>
+    <span class="item-h">p answers whether, the interval answers how much. Readers need the second one.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c5-4">
+    <span class="item-body"><span class="item-t"><span class="code-id">5.4</span>The test matches the data structure</span>
+    <span class="item-h">Paired against independent, repeated measures in a mixed model, clustered data with within-group correlation handled.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c5-5">
+    <span class="item-body"><span class="item-t"><span class="code-id">5.5</span>Sample size is justifiable, without post-hoc power padding</span>
+    <span class="item-h">Post-hoc power is computed from the observed effect, so it restates the result. Report interval width instead.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c5-6">
+    <span class="item-body"><span class="item-t"><span class="code-id">5.6</span>Missing-data handling was specified before analysis</span>
+    <span class="item-h">Complete case, imputation, or in-model handling. Changing it afterwards must be declared as sensitivity analysis.</span></span></label>
+
+  <p class="gate-fail">If this gate fails: correct data still needs recomputation. Rewrite the wording of the claim too, not only the numbers.</p>
+</section>
+
+<section class="gate">
+  <div class="gate-h">
+    <span class="gate-n">6</span><h2>Robustness</h2>
+    <span class="why">Does the claim survive a different but equally defensible choice</span>
+  </div>
+
+  <label class="item"><input type="checkbox" id="c6-1">
+    <span class="item-body"><span class="item-t"><span class="code-id">6.1</span>Direction holds after removing outliers or leave-one-out</span>
+    <span class="item-h">Recompute without the top and bottom 1 percent. A reversal means the claim rests on a few points.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c6-2">
+    <span class="item-body"><span class="item-t"><span class="code-id">6.2</span>Direction holds under an alternative reasonable analysis</span>
+    <span class="item-h">Another model, another test, another split. A claim true only in one specification needs a qualifier.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c6-3">
+    <span class="item-body"><span class="item-t"><span class="code-id">6.3</span>The claim survives a 20 percent perturbation of key parameters</span>
+    <span class="item-h">Thresholds, window lengths, hyperparameters. Sensitive ones belong in the limitations section.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c6-4">
+    <span class="item-body"><span class="item-t"><span class="code-id">6.4</span>The most likely failure reason has been explicitly checked</span>
+    <span class="item-h">Go back to the field at the top: look for evidence that rules each candidate out, rather than assuming it away.</span></span></label>
+
+  <label class="item"><input type="checkbox" id="c6-5">
+    <span class="item-body"><span class="item-t"><span class="code-id">6.5</span>Compared against published results, with large deviations explained</span>
+    <span class="item-h">An order of magnitude usually means a different definition, not a discovery.</span></span></label>
+
+  <p class="gate-fail">If this gate fails: a claim that reverses under 6.1 or 6.2 is a Fail. This is the most common way a coincidence gets written up as a finding.</p>
+</section>
+
+<h2 class="sec">Verdict</h2>
+<div class="verdict" id="verdict">
+  <div class="v-card" data-v="A" tabindex="0" role="button"><div class="v-t"><span class="v-dot"></span>A Pass</div><div class="v-d">All six gates clear, nothing outstanding. Can go into the manuscript.</div></div>
+  <div class="v-card" data-v="B" tabindex="0" role="button"><div class="v-t"><span class="v-dot"></span>B Conditional</div><div class="v-d">Items outstanding but the main conclusion does not change direction. Qualify the text and log follow-up work.</div></div>
+  <div class="v-card" data-v="C" tabindex="0" role="button"><div class="v-t"><span class="v-dot"></span>C Fail</div><div class="v-d">Claim reverses under robustness checks, a control failed, or sample size is off by more than 10 percent. Do not proceed.</div></div>
+</div>
+<p class="note">Three situations are automatic Fail, no negotiation: a failed control, an unexplained sample-size gap, or a claim that flips under one reasonable alternative analysis.</p>
+
+<h2 class="sec">No time: five-minute triage</h2>
+<div class="five">
+  <h3>These five catch most of what goes wrong</h3>
+  <ol>
+    <li><strong>Reconcile sample size</strong> &mdash; planned against actual, and which group the gap sits in.</li>
+    <li><strong>Rerun once</strong> &mdash; the same command, then compare key metrics.</li>
+    <li><strong>Look at three distributions</strong> &mdash; key variables, missingness, group shares.</li>
+    <li><strong>Drop the extremes and recompute</strong> &mdash; does the direction survive.</li>
+    <li><strong>Write the failure condition</strong> &mdash; if this is wrong, what would explain it.</li>
+  </ol>
+</div>
+
+<h2 class="sec">Domain appendices</h2>
+<div class="grid3">
+  <div class="apx">
+    <h3>Machine learning</h3>
+    <p class="apx-s">Failures specific to model results</p>
+    <ul>
+      <li>No leakage: entities do not straddle splits, no time travel, normalization and imputation fitted after the split</li>
+      <li>Test set touched once. All tuning on validation only</li>
+      <li>Baselines are strong: random, majority class, logistic regression all ran</li>
+      <li>Metric matches imbalance: F1 or AUPRC, not accuracy</li>
+      <li>Report mean and standard deviation over at least three runs</li>
+      <li>Inference preprocessing identical to training: same tokenizer, same constants</li>
+      <li>Train and test deduplicated, overlap measured</li>
+    </ul>
+  </div>
+  <div class="apx">
+    <h3>Wet lab</h3>
+    <p class="apx-s">Biological and technical replicates are not the same n</p>
+    <ul>
+      <li>n is biological replicates, not three wells of one sample</li>
+      <li>Controls and treatments from the same batch, day, and lot</li>
+      <li>Randomization and blinding have an execution record</li>
+      <li>Reagent lot, instrument ID, calibration date recorded</li>
+      <li>Raw images and raw readings retained, no irreversible processing</li>
+      <li>Repeats agree in direction; the prettiest run is not the result</li>
+    </ul>
+  </div>
+  <div class="apx">
+    <h3>Data analysis</h3>
+    <p class="apx-s">Definitions and snapshots</p>
+    <ul>
+      <li>Snapshot date and query text archived</li>
+      <li>Variable definitions, filters, and definitions match the previous version</li>
+      <li>Denominator stated: who is in the base, who was excluded</li>
+      <li>Longitudinal and survival data handle censoring and follow-up time</li>
+      <li>Clustered records (same person, many rows) model within-group correlation</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="sec">Log</h2>
+<table class="log">
+  <thead><tr><th style="width:16%">Experiment ID</th><th style="width:11%">Date</th><th style="width:30%">Claim, one line</th><th style="width:10%">Verdict</th><th style="width:13%">Failed items</th><th style="width:20%">Action / reviewer</th></tr></thead>
+  <tbody>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+<p class="note">Log a Fail too. The point is not the archive, it is stopping you from quietly reusing a discarded result three months later.</p>
+
+<footer>
+  <span>Experiment Result Checklist v1.0 &middot; generic core plus three domain appendices</span>
+  <span>Companion script: check_result.py</span>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var KEY = 'experiment_checklist_v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.item input[type=checkbox]'));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+
+  function refresh() {
+    var n = boxes.filter(function(b){ return b.checked; }).length;
+    var pct = boxes.length ? Math.round(n / boxes.length * 100) : 0;
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progText').textContent = n + ' / ' + boxes.length;
+  }
+
+  function save() {
+    var o = {};
+    boxes.forEach(function(b){ if (b.checked) o[b.id] = 1; });
+    var v = document.querySelector('.v-card.sel');
+    if (v) o['__verdict'] = v.getAttribute('data-v');
+    ['f-name','f-date','f-claim','f-fail'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && el.value) o['__' + id] = el.value;
+    });
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+  }
+
+  function load() {
+    boxes.forEach(function(b){ if (saved[b.id]) b.checked = true; });
+    if (saved['__verdict']) {
+      var c = document.querySelector('.v-card[data-v="' + saved['__verdict'] + '"]');
+      if (c) c.classList.add('sel');
+    }
+    ['f-name','f-date','f-claim','f-fail'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && saved['__' + id]) el.value = saved['__' + id];
+    });
+    refresh();
+  }
+
+  boxes.forEach(function(b){ b.addEventListener('change', function(){ refresh(); save(); }); });
+  ['f-name','f-date','f-claim','f-fail'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', save);
+  });
+
+  var cards = document.querySelectorAll('.v-card');
+  function pick(card) {
+    var on = card.classList.contains('sel');
+    Array.prototype.forEach.call(cards, function(x){ x.classList.remove('sel'); });
+    if (!on) card.classList.add('sel');
+    save();
+  }
+  Array.prototype.forEach.call(cards, function(c){
+    c.addEventListener('click', function(){ pick(c); });
+    c.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(c); }
+    });
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function(){
+    if (!confirm('Clear all checkboxes and typed fields?')) return;
+    boxes.forEach(function(b){ b.checked = false; });
+    Array.prototype.forEach.call(cards, function(x){ x.classList.remove('sel'); });
+    ['f-name','f-date','f-claim','f-fail'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    refresh();
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', function(){ window.print(); });
+
+  load();
+})();
+</script>
+</body>
+</html>
